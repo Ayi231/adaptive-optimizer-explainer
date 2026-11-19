@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adaptive Optimizers</title>
+  <meta name="description" content="A scroll-driven explainer: why do Momentum and Adam sometimes step in a different direction from the negative gradient? From a 2D contour map to a 3D loss landscape, then an interactive 3D lab.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#lab">Skip to the interactive lab</a>
+
+  <main>
+    <!-- ============ Story: a sticky figure that eases from 2D into 3D ============ -->
+    <section class="story" id="story" aria-label="Story: from a flat map to a 3D landscape">
+      <div class="story-figure">
+        <div class="story-stage">
+          <canvas id="story-canvas" role="img" aria-label="Contour map of the loss"></canvas>
+        </div>
+        <p class="fig-caption" id="story-caption"></p>
+        <ul class="mini-legend" id="story-legend" data-show="0" aria-hidden="true">
+          <li class="ml-gd"><span></span>GD</li>
+          <li class="ml-mom"><span></span>Momentum</li>
+          <li class="ml-adam"><span></span>Adam</li>
+        </ul>
+      </div>
+
+      <div class="story-steps">
+        <!-- Title screen: the first part of the story, beside the same sticky figure. -->
+        <header class="intro" id="top">
+          <p class="kicker">A scroll-driven explainer</p>
+          <h1>Adaptive Optimizers</h1>
+          <p class="question">If the negative gradient points steepest downhill, why do <span class="t-mom">Momentum</span> and <span class="t-adam">Adam</span> sometimes step in another direction?</p>
+          <p class="lede">Watch <span class="t-gd">Gradient Descent</span>, <span class="t-mom">Momentum</span> and <span class="t-adam">Adam</span> race down the same loss landscape, seen as a flat map and as a 3D valley. Scroll to find out why they take different paths, then try them yourself in the lab.</p>
+          <div class="hero-cta">
+            <a class="btn primary" href="#story-start">Start the story</a>
+            <a class="btn ghost" href="#lab">Jump to the lab</a>
+          </div>
+          <a class="scroll-cue" href="#story-start" tabindex="-1" aria-hidden="true"><span></span></a>
+        </header>
+
+        <article class="step" data-step="0" id="story-start">
+          <div class="card">
+            <p class="card-kicker"><span class="kn">01</span> The map <span class="of">of 08</span></p>
+            <h2>Every setting gets a score</h2>
+            <p class="lead">Training a model means hunting for the settings that make its mistakes smallest.</p>
+            <p>This model has only two settings, <b class="v">θ₁</b> and <b class="v">θ₂</b>, so every possible model is one point on the map. Its color is the <strong>loss</strong> L(θ): a score for how badly that model fits its data. <span class="hl-low">Bright yellow</span> is good, <span class="hl-high">dark blue</span> is bad.</p>
+            <ul class="figkeys" aria-label="On the figure">
+              <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="none" stroke="#0b1324" stroke-width="4"/><rect x="3" y="3" width="10" height="10" fill="none" stroke="#fff" stroke-width="2"/></svg><span>where we start</span></li>
+              <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 L9.9 6 L14.7 6.3 L11 9.4 L12.2 14.1 L8 11.5 L3.8 14.1 L5 9.4 L1.3 6.3 L6.1 6 Z" fill="#fff" stroke="#0b1324" stroke-width="1.4" stroke-linejoin="round"/></svg><span>the best model, loss 0</span></li>
+            </ul>
+            <p class="hint">Hover over (or tap) the map to read the loss anywhere.</p>
+            <div class="progress" aria-hidden="true"><span></span></div>
+          </div>
+        </article>
+
+        <article class="step" data-step="1">
+          <div class="card">
+            <p class="card-kicker"><span class="kn">02</span> Contours <span class="of">of 08</span></p>
+            <h2>Rings of equal loss</h2>
+            <p class="lead">Each ring joins points that have the same loss, like the height lines on a hiking map.</p>
+            <p>As you scroll, the bright ring grows outward from the <span class="sym">★</span>. When it reaches our start, every point on it has loss <b class="v">16.4</b>, exactly as bad as where we begin.</p>
+            <p>Where rings crowd together, the loss changes fast: that's a <strong>steep</strong> slope. Here they crowd above and below the ★, and spread out to the left and right.</p>
+            <div class="progress" aria-hidden="true"><span></span></div>
+          </div>
+        </article>
+
+        <article class="step step-tall" data-step="2">
+          <div class="card">
+            <p class="card-kicker"><span class="kn">03</span> Lift-off <span class="of">of 08</span></p>
+            <h2>Height is loss</h2>
+            <p class="lead">Raise every point to a height equal to its loss, and the flat map becomes a landscape.</p>
+            <p>It's a long, narrow valley: <strong>steep walls</strong> on two sides and a <strong>gently sloping floor</strong> that runs to the ★. The rings from the map were horizontal slices of this valley all along.</p>
+            <p>Training a model is a walk downhill to the lowest point. The question is which way to step.</p>
+            <p class="hint">Keep scrolling to tilt the map into 3D.</p>
+            <div class="progress" aria-hidden="true"><span></span></div>
+          </div>
+        </article>
+
+        <article class="step" data-step="3">
+          <div class="card">
+            <p class="card-kicker"><span class="kn">04</span> The gradient <span class="of">of 08</span></p>
+            <h2>Which way is down?</h2>
+            <p class="lead">The gradient <b class="v">∇L</b> points the steepest way <em>up</em>, so <b class="v">−∇L</b> points the steepest way down.</p>
+            <p>The dashed arrow at the start aims mostly <strong>across</strong> the valley, at the nearest part of the floor, not at the ★. The walls are much steeper than the floor, so “steepest downhill” and “toward the goal” are different directions.</p>
+            <ul class="figkeys" aria-label="On the figure">
+              <li><svg class="g g-wide" viewBox="0 0 34 16" aria-hidden="true"><path d="M2 8 H26" stroke="#0b1324" stroke-width="5" stroke-linecap="round"/><path d="M2 8 H26" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><path d="M24 3.5 L31 8 L24 12.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span>−∇L, steepest downhill</span></li>
+            </ul>
+            <div class="progress" aria-hidden="true"><span></span></div>
+          </div>
+        </article>
+
+        <article class="step c-gd" data-step="4">
+          <div class="card">
+            <p class="card-kicker"><span class="kn">05</span> Optimizer 1 <span class="of">of 08</span></p>
+            <h2><span class="t-gd">Gradient Descent</span></h2>
+            <p class="lead">Every step goes straight along −∇L. Nothing else.</p>
+            <div class="eqn">
+              <div class="eq-row"><span class="eq-math">Δθ = −η g</span><span class="eq-note">move against the gradient <i>g</i>, scaled by the step size <i>η</i></span></div>
+            </div>
+            <p>GD has no memory, so its step (solid arrow) always lies right on top of the dashed one. It drops quickly into the valley, then <strong>crawls</strong> along the floor, where the slope is gentle and the steps are tiny.</p>
+            <ul class="figkeys" aria-label="On the figure">
+              <li><svg class="g g-wide" viewBox="0 0 34 16" aria-hidden="true" style="color: var(--c-gd)"><path d="M2 8 H24" stroke="currentColor" stroke-width="3"/><path d="M23 3 L32 8 L23 13 Z" fill="currentColor" stroke="#0b1324" stroke-width="1"/></svg><span>the step GD takes next</span></li>
+            </ul>
+            <p class="hint">Scroll to run it one step at a time; scroll back to rewind.</p>
+            <div class="progress" aria-hidden="true"><span></span></div>
+          </div>
+        </article>
+
+        <article class="step c-mom" data-step="5">
+          <div class="card">
+            <p class="card-kicker"><span class="kn">06</span> Optimizer 2 <span class="of">of 08</span></p>
+            <h2><span class="t-mom">Momentum</span></h2>
+            <p class="lead">Steps along an average of recent gradients, like a ball that keeps rolling.</p>
+            <div class="eqn">
+              <div class="eq-row"><span class="eq-math">m ← β m + (1−β) g</span><span class="eq-note">blend the new gradient into a running average <i>m</i>; <i>β</i>&nbsp;=&nbsp;0.9 keeps 90% of the past</span></div>
+              <div class="eq-row"><span class="eq-math">Δθ = −η m</span><span class="eq-note">step along the average, not the current gradient</span></div>
+            </div>
+            <p>Pushes that agree add up, and pushes that flip back and forth cancel, so it <strong>builds speed</strong> along the valley floor. Because it remembers where it was heading, it overshoots the floor, and its solid arrow swings away from −∇L.</p>
+            <p class="answer"><span>Answer 1</span> Memory can point a step away from steepest descent.</p>
+            <div class="progress" aria-hidden="true"><span></span></div>
+          </div>
+        </article>
+
+        <article class="step c-adam" data-step="6">
+          <div class="card">
+            <p class="card-kicker"><span class="kn">07</span> Optimizer 3 <span class="of">of 08</span></p>
+            <h2><span class="t-adam">Adam</span></h2>
+            <p class="lead">Averages gradients like Momentum, then evens out the step size in each direction.</p>
+            <div class="eqn">
+              <div class="eq-row"><span class="eq-math">m ← β₁m + (1−β₁) g</span><span class="eq-note">running average of gradients, as in Momentum</span></div>
+              <div class="eq-row"><span class="eq-math">s ← β₂s + (1−β₂) g²</span><span class="eq-note">running average of squared gradients: how big each coordinate’s gradient usually is (<i>β</i>₂ = 0.999)</span></div>
+              <div class="eq-row"><span class="eq-math">m̂ = m ⁄ (1−∏β₁),&ensp;ŝ = s ⁄ (1−β₂ᵗ)</span><span class="eq-note">correct for both averages starting at 0</span></div>
+              <div class="eq-row"><span class="eq-math">Δθ = −η m̂ ⁄ (√ŝ + ε)</span><span class="eq-note">divide each coordinate by its typical size (<i>ε</i> = 10⁻⁸ prevents ÷&nbsp;0)</span></div>
+            </div>
+            <p>Steep directions get shrunk and shallow ones get boosted, so each coordinate moves by roughly η. Its very first step is a <strong>45° diagonal</strong>, wherever −∇L points.</p>
+            <p class="answer"><span>Answer 2</span> Rescaling each coordinate changes a step’s direction.</p>
+            <div class="progress" aria-hidden="true"><span></span></div>
+          </div>
+        </article>
+
+        <article class="step" data-step="7">
+          <div class="card">
+            <p class="card-kicker"><span class="kn">08</span> The answer <span class="of">of 08</span></p>
+            <h2>Why another direction?</h2>
+            <p class="lead">The negative gradient only knows about <em>this</em> spot. Momentum and Adam use more than that.</p>
+            <ol class="reasons">
+              <li><strong>Memory.</strong> <span class="t-mom">Momentum</span> and <span class="t-adam">Adam</span> steer with past gradients, not just the current one.</li>
+              <li><strong>Per-coordinate scaling.</strong> <span class="t-adam">Adam</span> also stretches or shrinks the step separately along θ₁ and θ₂.</li>
+            </ol>
+            <p><span class="t-gd">GD</span> has neither, so it's the only one that always follows −∇L. A different direction isn't a wrong one: all three reach the <span class="sym">★</span>.</p>
+            <p class="hint">Scroll to race all three while the bowl turns.</p>
+            <a class="btn primary" href="#lab">Try it in the lab</a>
+            <div class="progress" aria-hidden="true"><span></span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ Lab ============ -->
+    <section class="lab-intro" id="lab" aria-labelledby="lab-title">
+      <div class="wrap">
+        <p class="kicker">Your turn</p>
+        <h2 id="lab-title">The optimizer lab</h2>
+        <p class="lab-lede">Three copies of the same bowl, one per optimizer, sharing one starting point. <strong>Click anywhere on a bowl, or on the floor map beneath it, to move the start.</strong> All three runs restart with zero gradient history. Drag to rotate the views, and zoom with the <b>+</b>/<b>−</b> buttons, <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + scroll, or a pinch. Then pick one of the three experiments below: each sets up one effect and explains, in plain words, why it happens.</p>
+        <ul class="legend" aria-label="Legend">
+          <li><svg viewBox="0 0 60 24" aria-hidden="true"><rect width="60" height="24" rx="5" class="tile"/><path d="M6 17 L20 9 L34 14 L48 7" class="trail" stroke="#ff4d6d"/><circle cx="48" cy="7" r="4" fill="#ff4d6d" class="cased"/></svg>
+            <span><b class="t-gd">GD</b> · <b class="t-mom">Momentum</b> · <b class="t-adam">Adam</b>: path and current position</span></li>
+          <li><svg viewBox="0 0 60 24" aria-hidden="true"><rect width="60" height="24" rx="5" class="tile"/><path d="M8 12 H46" class="arrow-casing"/><path d="M8 12 H46" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><path d="M44 7 L51 12 L44 17" class="arrow-casing"/><path d="M44 7 L51 12 L44 17" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+            <span><b>−∇L</b>: steepest-descent direction (fixed display length)</span></li>
+          <li><svg viewBox="0 0 60 24" aria-hidden="true"><rect width="60" height="24" rx="5" class="tile"/><path d="M8 12 H42" class="arrow-casing"/><path d="M8 12 H42" stroke="#b197fc" stroke-width="3"/><path d="M41 6 L52 12 L41 18 Z" fill="#b197fc" class="cased"/></svg>
+            <span><b>Δθ</b>: actual next update, true scale (“×k” if magnified)</span></li>
+          <li><svg viewBox="0 0 60 24" aria-hidden="true"><rect width="60" height="24" rx="5" class="tile"/><circle cx="30" cy="12" r="5.5" fill="none" stroke="#0b1324" stroke-width="4" opacity=".8"/><circle cx="30" cy="12" r="5.5" fill="none" stroke="#ff9f1c" stroke-width="2"/></svg>
+            <span>Where the dot lands on the next Step</span></li>
+          <li><svg viewBox="0 0 60 24" aria-hidden="true"><rect width="60" height="24" rx="5" class="tile"/><rect x="11" y="6.5" width="11" height="11" fill="none" stroke="#0b1324" stroke-width="4"/><rect x="11" y="6.5" width="11" height="11" fill="none" stroke="#fff" stroke-width="2"/><path d="M42 3.5 L44.1 9.1 L50.1 9.4 L45.4 13.1 L47 18.9 L42 15.6 L37 18.9 L38.6 13.1 L33.9 9.4 L39.9 9.1 Z" fill="#fff" stroke="#0b1324" stroke-width="2" stroke-linejoin="round"/></svg>
+            <span>Shared start&ensp;·&ensp;global minimum (loss 0)</span></li>
+          <li><svg viewBox="0 0 60 24" aria-hidden="true"><rect width="60" height="24" rx="5" class="tile"/><path d="M30 3 V19" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3"/><ellipse cx="30" cy="19" rx="4" ry="2.4" fill="#ff9f1c"/><circle cx="30" cy="5" r="4" fill="#ff9f1c" class="cased"/></svg>
+            <span>Drop line: the dot’s spot on the floor map</span></li>
+          <li><span class="colorbar" aria-hidden="true"></span>
+            <span>Height and color = loss. Same contour levels in every plot; the bowl is cut off at 1.5× the start’s loss</span></li>
+          <li><svg viewBox="0 0 60 24" aria-hidden="true"><rect width="60" height="24" rx="5" class="tile"/><g fill="#fff" stroke="#0b1324"><circle cx="12" cy="12" r="2.4"/><circle cx="24" cy="12" r="2.4"/><circle cx="36" cy="12" r="2.4"/><circle cx="48" cy="12" r="2.4"/></g></svg>
+            <span>Overlay: the 0° run, rotated to match</span></li>
+        </ul>
+        <p class="keys">Keys: <kbd>Space</kbd> play/pause · <kbd>N</kbd> step · <kbd>R</kbd> reset. With a plot focused: <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move the start (<kbd>Shift</kbd> for bigger moves), <kbd>+</kbd> <kbd>−</kbd> zoom, <kbd>0</kbd> fit, <kbd>[</kbd> <kbd>]</kbd> rotate, <kbd>{</kbd> <kbd>}</kbd> tilt. When zoomed in, <kbd>Shift</kbd>-drag (or drag in top view) pans.</p>
+      </div>
+    </section>
+
+      <section class="lab" id="lab-panel" aria-label="Optimizer lab">
+        <div class="lab-head">
+          <div class="presets" role="group" aria-label="Choose an experiment">
+            <button type="button" class="preset" data-lab-tab="0" aria-pressed="true">
+              <span class="p-num" aria-hidden="true">▶</span><span class="p-title">Free play</span><span class="p-teaser" title="Pick a start, compare all three.">Pick a start, compare all three.</span>
+            </button>
+            <button type="button" class="preset" data-lab-tab="1" aria-pressed="false">
+              <span class="p-num" aria-hidden="true">1</span><span class="p-title">Zigzag</span><span class="p-teaser" title="What if the steps are too big?">What if the steps are too big?</span>
+            </button>
+            <button type="button" class="preset" data-lab-tab="2" aria-pressed="false">
+              <span class="p-num" aria-hidden="true">2</span><span class="p-title">History</span><span class="p-teaser" title="Can memory point the wrong way?">Can memory point the wrong way?</span>
+            </button>
+            <button type="button" class="preset" data-lab-tab="3" aria-pressed="false">
+              <span class="p-num" aria-hidden="true">3</span><span class="p-title">Rotation</span><span class="p-teaser" title="Does turning the valley matter?">Does turning the valley matter?</span>
+            </button>
+          </div>
+          <div class="guide" aria-live="polite">
+            <div class="g-col g-setup">
+              <h3 id="guide-title">Free play</h3>
+              <dl class="setup" id="guide-setup" aria-label="What this experiment sets"></dl>
+              <p class="takeaway" id="guide-takeaway"></p>
+            </div>
+            <div class="g-col g-why">
+              <p class="g-label">Why it happens</p>
+              <div class="why" id="guide-why"></div>
+            </div>
+            <div class="g-col g-try">
+              <p class="g-label">Try it</p>
+              <div class="chips" id="guide-chips" role="group" aria-label="Experiment shortcuts"></div>
+              <p class="g-label">Look for</p>
+              <p class="look" id="guide-look"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="plots">
+          <figure class="plot" id="plot-gd">
+            <figcaption><h3><span class="dot dot-gd" aria-hidden="true"></span>Gradient Descent</h3><p class="rule">Δθ = −η g</p></figcaption>
+            <div class="canvas-box"><canvas tabindex="0" role="img" aria-label="Gradient Descent 3D loss surface"></canvas>
+              <div class="hud"><p class="status" data-f="status"></p><p class="scale-note" data-f="scale"></p></div>
+            </div>
+            <dl class="readout">
+              <div><dt>Step</dt><dd data-f="step">0</dd></div>
+              <div><dt>Loss</dt><dd data-f="loss">—</dd></div>
+              <div><dt>Next |Δθ|</dt><dd data-f="mag">—</dd></div>
+              <div><dt>Angle to −∇L</dt><dd data-f="angle">—</dd></div>
+              <div><dt>Next ΔL</dt><dd data-f="dl">—</dd></div>
+            </dl>
+          </figure>
+          <figure class="plot" id="plot-mom">
+            <figcaption><h3><span class="dot dot-mom" aria-hidden="true"></span>Momentum</h3><p class="rule">m ← βm + (1−β)g,&ensp;Δθ = −η m</p></figcaption>
+            <div class="canvas-box"><canvas tabindex="0" role="img" aria-label="Momentum 3D loss surface"></canvas>
+              <div class="hud"><p class="status" data-f="status"></p><p class="scale-note" data-f="scale"></p></div>
+            </div>
+            <dl class="readout">
+              <div><dt>Step</dt><dd data-f="step">0</dd></div>
+              <div><dt>Loss</dt><dd data-f="loss">—</dd></div>
+              <div><dt>Next |Δθ|</dt><dd data-f="mag">—</dd></div>
+              <div><dt>Angle to −∇L</dt><dd data-f="angle">—</dd></div>
+              <div><dt>Next ΔL</dt><dd data-f="dl">—</dd></div>
+            </dl>
+          </figure>
+          <figure class="plot" id="plot-adam">
+            <figcaption><h3><span class="dot dot-adam" aria-hidden="true"></span>Adam</h3><p class="rule">Δθ = −η m̂ ⁄ (√ŝ + ε)</p></figcaption>
+            <div class="canvas-box"><canvas tabindex="0" role="img" aria-label="Adam 3D loss surface"></canvas>
+              <div class="hud"><p class="status" data-f="status"></p><p class="scale-note" data-f="scale"></p></div>
+            </div>
+            <dl class="readout">
+              <div><dt>Step</dt><dd data-f="step">0</dd></div>
+              <div><dt>Loss</dt><dd data-f="loss">—</dd></div>
+              <div><dt>Next |Δθ|</dt><dd data-f="mag">—</dd></div>
+              <div><dt>Angle to −∇L</dt><dd data-f="angle">—</dd></div>
+              <div><dt>Next ΔL</dt><dd data-f="dl">—</dd></div>
+            </dl>
+          </figure>
+        </div>
+
+        <div class="controls">
+          <div class="ctl-group">
+            <div class="btn-row" role="group" aria-label="Playback for all three plots">
+              <button type="button" class="btn primary" id="btn-play"><span aria-hidden="true" class="ico">▶</span> Play</button>
+              <button type="button" class="btn" id="btn-step"><span aria-hidden="true" class="ico">⏭</span> Step</button>
+              <button type="button" class="btn" id="btn-reset"><span aria-hidden="true" class="ico">↺</span> Reset</button>
+            </div>
+            <p class="meta">Step <output id="global-step">0</output> · start <output id="start-out">—</output></p>
+          </div>
+          <div class="ctl slider">
+            <div class="slider-head"><label for="lr">Learning rate <i>η</i></label><output id="lr-out" for="lr">0.05</output></div>
+            <input type="range" id="lr" min="0" max="20" step="1" value="7" title="Shared by all three. Keeps history.">
+          </div>
+          <div class="ctl slider">
+            <div class="slider-head"><label for="kappa">Valley narrowness <i>κ</i></label><output id="kappa-out" for="kappa">10</output></div>
+            <input type="range" id="kappa" min="1" max="25" step="1" value="10" title="Curvature across the valley (along it stays 1). Restarts all runs.">
+          </div>
+          <div class="ctl slider">
+            <div class="slider-head"><label for="beta">Momentum <i>β</i> = Adam <i>β</i>₁</label><output id="beta-out" for="beta">0.90</output></div>
+            <input type="range" id="beta" min="0" max="0.99" step="0.01" value="0.9" title="Keeps history: change it while paused and inspect the new preview.">
+          </div>
+          <div class="ctl slider">
+            <div class="slider-head"><label for="rot">Bowl rotation</label><output id="rot-out" for="rot">0°</output></div>
+            <input type="range" id="rot" min="-90" max="90" step="5" value="0" title="Turns the bowl and the start together; the θ₁, θ₂ axes stay fixed. Restarts all runs.">
+          </div>
+          <div class="ctl-group ctl-misc">
+            <div class="btn-row">
+              <button type="button" class="btn small" id="btn-view" aria-pressed="false">Top view (2D)</button>
+              <button type="button" class="btn small" id="btn-start">Reset start</button>
+            </div>
+            <div class="misc-row">
+              <label class="speed">Speed
+                <select id="speed">
+                  <option value="3">Slow</option>
+                  <option value="8">Normal</option>
+                  <option value="20">Fast</option>
+                  <option value="60">Very fast</option>
+                </select>
+              </label>
+              <label class="check"><input type="checkbox" id="overlay"> <span>0° overlay</span></label>
+            </div>
+          </div>
+        </div>
+        <p id="live" class="sr-only" aria-live="polite"></p>
+      </section>
+
+    <!-- ============ Takeaways ============ -->
+    <section class="takeaways" id="takeaways" aria-labelledby="take-title">
+      <div class="wrap">
+        <p class="kicker">What the plots tell us</p>
+        <h2 id="take-title">Six things to take away</h2>
+        <p class="take-intro">The short version of everything above, in plain words.</p>
+        <div class="take-grid">
+          <article class="take" style="--tone: var(--stage-accent)">
+            <span class="take-n">1</span>
+            <h3>Steepest isn’t the only way down</h3>
+            <p class="take-lead">−∇L is the <em>steepest</em> way downhill, not the only one.</p>
+            <p>Think of walking down a hillside at a slant: it’s slower than heading straight down, but you still lose height. Any small step less than 90° away from −∇L still lowers the loss.</p>
+            <p class="take-try">In the lab: watch “Angle to −∇L” and “Next ΔL” together.</p>
+          </article>
+          <article class="take" style="--tone: var(--c-gd)">
+            <span class="take-n">2</span>
+            <h3>Same η, different stride</h3>
+            <p class="take-lead">The learning rate η scales a different thing in each optimizer.</p>
+            <p>GD multiplies η by the slope, so it takes huge steps on steep walls and tiny ones on the flat floor. Momentum multiplies η by an average of slopes. Adam divides out the slope’s size, so it moves about η along each axis, on steep walls and flat floor alike.</p>
+            <p class="take-try">In the lab: compare “Next |Δθ|” across the three plots.</p>
+          </article>
+          <article class="take" style="--tone: var(--c-mom)">
+            <span class="take-n">3</span>
+            <h3>No optimizer always wins</h3>
+            <p class="take-lead">The winner depends on the landscape and the settings.</p>
+            <p>In a round bowl, −∇L points straight at the ★, so plain GD is hard to beat. In a narrow valley with a big η, GD zigzags and the others do better. Turn that valley and Adam’s per-axis scaling stops fitting it.</p>
+            <p class="take-try">In the lab: set κ = 1 and press Play, then try Experiments 1 and 3.</p>
+          </article>
+          <article class="take" style="--tone: var(--c-adam)">
+            <span class="take-n">4</span>
+            <h3>Memory costs memory</h3>
+            <p class="take-lead">Remembering the past means storing it.</p>
+            <p>Momentum keeps one extra number for every parameter (its running average). Adam keeps two. With our 2 parameters that’s nothing; for a model with a billion parameters, it’s billions of extra numbers to hold in memory.</p>
+          </article>
+          <article class="take" style="--tone: var(--stage-accent)">
+            <span class="take-n">5</span>
+            <h3>η = 0.001 is a first guess</h3>
+            <p class="take-lead">Adam’s famous default isn’t right for every problem.</p>
+            <p>It worked well on the problems Adam’s authors tried. A good η depends on how far the parameters need to travel. Here the start is about 3.5 units from the ★, so steps of 0.001 would need thousands of updates.</p>
+            <p class="take-try">In the lab: set η to 0.001 and press Play.</p>
+          </article>
+          <article class="take" style="--tone: var(--c-mom)">
+            <span class="take-n">6</span>
+            <h3>Real training is messier</h3>
+            <p class="take-lead">This smooth 2D valley shows how each update rule works, and nothing more.</p>
+            <p>Real models have millions of parameters, slopes measured on small noisy batches of data, curving valleys, flat plateaus, and learning rates that change during training.</p>
+          </article>
+        </div>
+        <div class="note">
+          <h3>Why one β for both?</h3>
+          <p>We use the same β for Momentum and for Adam’s β₁ so that both remember the past for equally long. Then any difference between their paths comes from Adam’s two extras: <strong>bias correction</strong>, which keeps its first steps from being tiny because its averages start at zero, and <strong>per-coordinate scaling</strong>, which evens out the step size along θ₁ and θ₂.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>Every surface, path and arrow is computed live from the update equations, using the analytic gradient of the bowl. Plain HTML, CSS and JavaScript, with no libraries. <a href="#top">Back to top</a></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
