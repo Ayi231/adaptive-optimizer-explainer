@@ -1,4 +1,4 @@
-# Adaptive Optimizers
+# Adaptive Optimizer
 
 A scroll-driven explainer that answers one question: *if the negative gradient points steepest downhill, why do Momentum and Adam sometimes step in another direction?*
 
